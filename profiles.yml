@@ -1,0 +1,17 @@
+# Used by dbt projects on Snowflake: no account or user needed, it runs as the calling Snowflake user.
+# The pipeline picks the target with --target (dev on the dev branch, prod on the prod branch).
+dbt_test_one:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      database: TESTTEAM_DEV
+      schema: ANALYTICS
+      warehouse: TESTTEAM_DEV_WH
+      role: TESTTEAM_DEV_DEPLOYER
+    prod:
+      type: snowflake
+      database: TESTTEAM_PROD
+      schema: ANALYTICS
+      warehouse: TESTTEAM_PROD_WH
+      role: TESTTEAM_PROD_DEPLOYER

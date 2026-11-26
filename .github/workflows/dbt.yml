@@ -1,0 +1,53 @@
+name: dbt
+
+on:
+  pull_request:
+    branches: [dev, prod]
+  push:
+    branches: [dev, prod]
+
+# PR runs cancel older runs of the same PR; deploys queue and never cancel.
+concurrency:
+  group: dbt-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Only dev may be promoted to prod.
+  guard-prod-source:
+    if: github.event_name == 'pull_request' && github.base_ref == 'prod'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD_REF" != "dev" ]; then
+            echo "::error::Pull requests into prod must come from the dev branch (this one is from $HEAD_REF)"
+            exit 1
+          fi
+
+  # Checks that need no Snowflake connection: dbt parse and schedule validation.
+  ci:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: JoonasPit/dbt-platform/actions/ci@main
+
+  # Merge to dev deploys to the dev environment, merge to prod deploys to prod.
+  # The Snowflake key is fetched from AWS at run time; no secrets are stored in GitHub.
+  deploy:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name }}
+    permissions:
+      contents: read
+      id-token: write   # lets the job sign in to AWS with OIDC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: JoonasPit/dbt-platform/actions/deploy@main
+        with:
+          config: ${{ toJSON(vars) }}
+          environment: ${{ github.ref_name }}

@@ -1,0 +1,10 @@
+# Scheduled runs in the DEV environment. Applied when the dev branch is deployed.
+# An empty list means no schedules; removing an entry drops its Snowflake task.
+#
+# - name: nightly_build        # task name (becomes <project>_<name>)
+#   cron: "0 3 * * *"          # minute hour day-of-month month day-of-week
+#   timezone: Europe/Helsinki  # optional, default UTC
+#   command: build             # build | run | test | seed | snapshot
+#   select: tag:daily          # optional dbt selector
+#   warehouse: MY_TEAM_DEV_WH  # optional, defaults to the environment's warehouse
+[]

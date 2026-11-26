@@ -1,0 +1,11 @@
+name: dbt_test_one
+version: "1.0.0"
+config-version: 2
+profile: dbt_test_one
+model-paths: ["models"]
+models:
+  dbt_test_one:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
